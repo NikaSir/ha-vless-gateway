@@ -1,4 +1,7 @@
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
+
 import pytest
 from homeassistant.components import frontend
 from homeassistant.helpers import entity_registry as er
@@ -43,6 +46,8 @@ async def test_real_platforms_register_roles_without_guessing_entity_ids(hass):
         assert len(entities) == 19
         assert any(e.unique_id.endswith("_active_route") for e in entities)
         panel = hass.data[frontend.DATA_PANELS]["dashboard-vless-gateway"]
+        manifest_path = Path(__file__).resolve().parents[1] / "custom_components/vless_gateway/manifest.json"
+        assert panel.config["integration_version"] == json.loads(manifest_path.read_text())["version"]
         assert set(panel.config["entity_roles"].values()) == {
             e.entity_id for e in entities
         }

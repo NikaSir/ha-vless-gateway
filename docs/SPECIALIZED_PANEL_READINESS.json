@@ -6,7 +6,7 @@
   "repository_state": "read_only_gateway_api_v1",
   "integration": {
     "domain": "vless_gateway",
-    "version": "1.0.0-beta001",
+    "version": "1.0.0-beta002",
     "present": true,
     "config_flow_present": true,
     "hacs_package_present": true,
@@ -61,10 +61,10 @@
       "control_size_px": 44,
       "control_radius_px": 16,
       "control_icon_px": 25,
-      "title_px": 23,
+      "title_px": 22,
       "subtitle_px": 14,
-      "title_px_narrow": 21,
-      "subtitle_px_narrow": 13
+      "title_px_narrow": 20,
+      "subtitle_px_narrow": 11
     },
     "bottom_navigation": {
       "icon_px": 26,
