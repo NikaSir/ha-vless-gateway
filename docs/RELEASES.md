@@ -9,9 +9,9 @@
 
 ## Version lineage
 
-Integration and UI versions are explicit numeric `X.Y.Z` values. UI version `0.1.1` identifies the host-bound NikaS UI v2.2 migration of the installable read-only panel scaffold; it does not claim that the separate gateway management API is implemented.
+Integration and UI versions use `X.Y.Z` for stable versions and `X.Y.Z-betaNNN` for betas. The current candidate is `1.0.0-beta002` for both identities.
 
-The integration manifest, panel metadata, production bundle cache key and visible `UI vX.Y.Z` line must remain coherent for every accepted update.
+The installed integration manifest provides the second value in the displayed `UI vX.Y.Z / A.B.C` line. The first value follows the panel metadata, bundled UI and cache key. Both values retain their full beta suffixes.
 
 ## Publication gate
 
@@ -19,6 +19,6 @@ Before an accepted update is merged into `main`:
 
 1. Repository checks are green.
 2. Functional tests for the affected integration behavior are complete.
-3. `CHANGELOG.md` is updated.
+3. `CHANGELOG.md` is updated and the owner has confirmed a beta merge.
 4. No gateway credentials, private keys, tokens or private diagnostics are present in tracked files or generated assets.
 5. The accepted implementation remains traceable to the reviewed pull request and merged commit; no GitHub Release or automatic release tag is created.

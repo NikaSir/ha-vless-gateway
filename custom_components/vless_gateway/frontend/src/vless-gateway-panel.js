@@ -4,8 +4,7 @@
 
 const VLESS_APP = {
   title: "VLESS Gateway",
-  uiVersion: "1.0.0-beta001",
-  integrationVersion: "1.0.0-beta001",
+  uiVersion: "1.0.0-beta002",
   domain: "vless_gateway",
   preferredView: "overview",
   tabs: [
@@ -33,14 +32,12 @@ function validEntityId(value) {
   return typeof value === "string" && /^[a-z0-9_]+\.[a-z0-9_]+$/.test(value);
 }
 
-function versionLine(value) {
-  const normalized = String(value ?? "")
-    .trim()
-    .replace(/^UI\s+v/i, "")
-    .replace(/^v/i, "");
-  return /^\d+\.\d+\.\d+(?:-beta\d{3})?$/.test(normalized)
-    ? `UI v${normalized}`
-    : `UI v${VLESS_APP.uiVersion}`;
+function versionLine(installedVersion) {
+  const integrationVersion = typeof installedVersion === "string"
+    && /^\d+\.\d+\.\d+(?:-beta\d{3})?$/.test(installedVersion)
+    ? installedVersion
+    : "—";
+  return `UI v${VLESS_APP.uiVersion} / ${integrationVersion}`;
 }
 
 function sameTreeShape(current, desired) {
@@ -134,6 +131,7 @@ class VlessGatewayPanel extends HTMLElement {
 
   set hass(value) {
     this._hass = value;
+    this.toggleAttribute("dark", Boolean(value?.themes?.darkMode));
     this._loading = false;
     this._queueRender();
     if (!this._registryLoaded && !this._registryLoading) this._loadRegistry();
@@ -175,7 +173,7 @@ class VlessGatewayPanel extends HTMLElement {
       : VLESS_APP.tabs;
     return {
       title: this._panel?.config?.title || VLESS_APP.title,
-      versionLine: `${versionLine(this._panel?.config?.ui_version || VLESS_APP.uiVersion)} · HA v${this._panel?.config?.integration_version || VLESS_APP.integrationVersion}`,
+      versionLine: versionLine(this._panel?.config?.integration_version),
       tabs: tabs.length >= 3 ? tabs : VLESS_APP.tabs,
     };
   }
@@ -769,7 +767,7 @@ const VLESS_PANEL_CSS = `
 @container nikas-panel (max-width:390px){.hero-card{padding:17px}.status-badge{padding-inline:7px}.state-row{grid-template-columns:26px minmax(0,1fr) minmax(82px,auto) 18px}}
 @container nikas-panel (min-width:760px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.route-flow{flex-direction:row;align-items:stretch}.flow-node{flex:1 1 0}.flow-arrow{transform:none}.diagnostic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container nikas-panel (min-width:1100px){.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.scale-status{transition:none}.header-action.busy ha-icon{animation:none}}
+@media(prefers-reduced-motion:reduce){.scale-status{transition:none}.nikas-shell__side-action#refresh.busy ha-icon{animation:none}}
 `;
 
 if (!customElements.get("vless-gateway-panel")) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta002
+
+- Sync the pinned NikaS UI v2.2 and Navigation v1.3 documents.
+- Show the complete bundled UI and installed integration versions on one title line, including on narrow phones.
+- Update title typography, palette, and light and dark refresh colors.
+
 ## 1.0.0-beta001
 
 - Added read-only gateway API v1, connection/reauth/reconfigure flow and 15-second coordinator.

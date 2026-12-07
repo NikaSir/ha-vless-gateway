@@ -8,8 +8,9 @@ import asyncio
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import IntegrationNotFound, async_get_integration
 
-from .const import DOMAIN, PANEL_UI_VERSION, INTEGRATION_VERSION
+from .const import DOMAIN, PANEL_UI_VERSION
 
 PANEL_ID = "vless-gateway"
 PANEL_TITLE = "VLESS Gateway"
@@ -32,7 +33,6 @@ PANEL_METADATA = {
     "owner": DOMAIN,
     "preferred_view": "overview",
     "ui_version": PANEL_UI_VERSION,
-    "integration_version": INTEGRATION_VERSION,
     "template_version": PANEL_TEMPLATE_VERSION,
     "frontend_bundle": PANEL_BUNDLE,
     "read_only": True,
@@ -64,9 +64,15 @@ async def async_register_panel(hass: HomeAssistant, entity_roles=None) -> None:
                 ]
             )
             domain_data[PANEL_STATIC_REGISTERED] = True
-        if frontend.async_panel_exists(hass, PANEL_URL_PATH):
-            if domain_data.get("panel_roles") == roles:
-                return
+        panel_exists = frontend.async_panel_exists(hass, PANEL_URL_PATH)
+        if panel_exists and domain_data.get("panel_roles") == roles:
+            return
+        try:
+            version = (await async_get_integration(hass, DOMAIN)).version
+            integration_version = str(version) if version is not None else None
+        except IntegrationNotFound:
+            integration_version = None
+        if panel_exists:
             frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
         await panel_custom.async_register_panel(
             hass=hass,
@@ -78,7 +84,11 @@ async def async_register_panel(hass: HomeAssistant, entity_roles=None) -> None:
             embed_iframe=False,
             require_admin=False,
             handle_safe_area=True,
-            config={**PANEL_METADATA, "entity_roles": roles},
+            config={
+                **PANEL_METADATA,
+                "entity_roles": roles,
+                "integration_version": integration_version,
+            },
         )
         domain_data["panel_roles"] = roles
 

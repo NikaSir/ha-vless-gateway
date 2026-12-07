@@ -5,13 +5,13 @@
 - Home Assistant integration and panel: `NikaSir/ha-vless-gateway`.
 - Gateway OS, provisioning, routing, VLESS/Xray/sing-box, systemd and firewall: `NikaSir/vless-gateway`.
 - Panel route: `/dashboard-vless-gateway`.
-- Base-panel fallback: `/dashboard-infrastructure/overview`.
+- Header title parent: `/home/overview`.
 
 The Home Assistant repository must not duplicate gateway configuration or store UUIDs, private keys, access tokens, server addresses or production network secrets.
 
 ## Current scope
 
-UI and integration version `1.0.0-beta001` consume gateway API v1 through a shared HA coordinator. The host-bound NikaS UI v2.2 / Shell v2.1 composition and existing navigation are retained. Real-device and phone acceptance remain required.
+UI and integration version `1.0.0-beta002` consume gateway API v1 through a shared HA coordinator. The host-bound NikaS UI v2.2 / Shell v2.1 composition and existing navigation are retained. Real-device and phone acceptance remain required.
 
 Views:
 

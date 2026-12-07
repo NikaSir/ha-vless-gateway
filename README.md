@@ -8,8 +8,8 @@ Read-only API v1 integration and panel for the separate **VLESS Gateway** projec
 
 ## Status
 
-- Integration version: `1.0.0-beta001`.
-- Panel UI version: `1.0.0-beta001`.
+- Integration version: `1.0.0-beta002`.
+- Panel UI version: `1.0.0-beta002`.
 - Home Assistant route: `/dashboard-vless-gateway`.
 - Parent route: `/home/overview`.
 - Views: **Обзор**, **Маршруты**, **Трафик**, **Диагн.**
