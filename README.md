@@ -8,8 +8,8 @@ Read-only API v1 integration and panel for the separate **VLESS Gateway** projec
 
 ## Status
 
-- Integration version: `1.0.0-beta002`.
-- Panel UI version: `1.0.0-beta002`.
+- Integration version: `1.0.0-beta003`.
+- Panel UI version: `1.0.0-beta003`.
 - Home Assistant route: `/dashboard-vless-gateway`.
 - Parent route: `/home/overview`.
 - Views: **Обзор**, **Маршруты**, **Трафик**, **Диагн.**
@@ -32,7 +32,7 @@ No gateway credentials, private keys, UUIDs, access tokens, server addresses or 
 
 ## Panel composition
 
-The panel follows **NikaS Specialized Panel UI Standard v2.2**, **Navigation Contract v1.2** and host-bound **Shell v2.1**:
+The panel follows **NikaS Specialized Panel UI Standard v2.2**, **Navigation Contract v1.3** and host-bound **Shell v2.1**:
 
 - fixed Home Assistant menu Header with the current S8 OMNI title/return geometry;
 - one gesture-driven work viewport;
@@ -55,7 +55,7 @@ See [`docs/VLESS_GATEWAY_PANEL.md`](docs/VLESS_GATEWAY_PANEL.md) for the reserve
 
 HTTPS is preferred. HTTP requires explicit consent for a literal private management IP. Tokens stay in the HA config entry and never enter panel config, entity attributes or browser assets. Existing empty scaffold entries retain the panel and can be connected through Reconfigure.
 
-One coordinator polls status/routes/traffic/system/health every 15 seconds. Nineteen sensor/binary-sensor roles bind through actual HA registry IDs. Stale/unavailable values are unavailable; a factual zero remains zero. There are no write entities/services. The header shows full UI and integration versions.
+One coordinator polls status/routes/traffic/system/health every 15 seconds. The route is available before the first poll, so the panel can display missing data while Home Assistant retries. Nineteen sensor/binary-sensor roles bind through actual HA registry IDs. Stale and unavailable values are unavailable. A factual zero remains zero. Header refresh uses the same read-only coordinator and reports the result. The Header also shows full UI and integration versions.
 
 ## Development checks
 

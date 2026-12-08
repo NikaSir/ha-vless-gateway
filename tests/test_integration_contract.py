@@ -19,16 +19,17 @@ class IntegrationContractTests(unittest.TestCase):
         panel = (INTEGRATION / "panel.py").read_text(encoding="utf-8")
 
         self.assertEqual(manifest["domain"], "vless_gateway")
-        self.assertEqual(manifest["version"], "1.0.0-beta002")
+        self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+(?:-beta\d{3})?$")
         self.assertTrue(manifest["config_flow"])
-        self.assertEqual(panel_manifest["ui_version"], "1.0.0-beta002")
+        self.assertRegex(panel_manifest["ui_version"], r"^\d+\.\d+\.\d+(?:-beta\d{3})?$")
+        self.assertEqual(panel_manifest["integration_version"], manifest["version"])
         self.assertEqual(panel_manifest["template_version"], "2.2")
         self.assertEqual(panel_manifest["path"], "/dashboard-vless-gateway")
         self.assertEqual(
             panel_manifest["parent_route"], "/home/overview"
         )
-        self.assertIn('INTEGRATION_VERSION = "1.0.0-beta002"', constants)
-        self.assertIn('PANEL_UI_VERSION = "1.0.0-beta002"', constants)
+        self.assertIn(f'INTEGRATION_VERSION = "{manifest["version"]}"', constants)
+        self.assertIn(f'PANEL_UI_VERSION = "{panel_manifest["ui_version"]}"', constants)
         self.assertIn('?v={PANEL_UI_VERSION}', panel)
 
     def test_panel_is_read_only_and_does_not_invent_entities(self) -> None:

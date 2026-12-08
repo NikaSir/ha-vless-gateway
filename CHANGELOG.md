@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta003
+
+- Register the panel before the first gateway poll and retain it during Home Assistant's retry.
+- Refresh telemetry through the read-only Home Assistant coordinator and show the request outcome in the Header.
+- Verify startup recovery, route ownership and production refresh behavior in CI.
+
 ## 1.0.0-beta002
 
 - Sync the pinned NikaS UI v2.2 and Navigation v1.3 documents.

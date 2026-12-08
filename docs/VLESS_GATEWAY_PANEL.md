@@ -11,7 +11,7 @@ The Home Assistant repository must not duplicate gateway configuration or store 
 
 ## Current scope
 
-UI and integration version `1.0.0-beta002` consume gateway API v1 through a shared HA coordinator. The host-bound NikaS UI v2.2 / Shell v2.1 composition and existing navigation are retained. Real-device and phone acceptance remain required.
+UI and integration version `1.0.0-beta003` consume gateway API v1 through a shared HA coordinator. The host-bound NikaS UI v2.2 / Shell v2.1 composition and existing navigation are retained. Real-device and phone acceptance remain required.
 
 Views:
 

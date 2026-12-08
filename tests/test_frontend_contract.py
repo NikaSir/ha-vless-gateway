@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -52,7 +53,9 @@ class FrontendContractTests(unittest.TestCase):
         self.assertIsNone(re.search(r"^\s*(?:import|export)\b", executable, re.MULTILINE))
         self.assertNotRegex(executable, r"\bimport\s*\(")
         self.assertIn('customElements.define("vless-gateway-panel"', self.bundle)
-        self.assertIn("1.0.0-beta002", self.bundle)
+        manifest_path = ROOT / "custom_components" / "vless_gateway" / "panel_manifest.json"
+        ui_version = json.loads(manifest_path.read_text(encoding="utf-8"))["ui_version"]
+        self.assertIn(f'uiVersion: "{ui_version}"', self.bundle)
         self.assertIn('const NIKAS_SHELL_V2_VERSION = "2.1"', self.bundle)
 
     def test_navigation_contract_is_parent_only(self) -> None:

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import asyncio
+from pathlib import Path
 
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
@@ -55,6 +55,12 @@ async def async_register_panel(hass: HomeAssistant, entity_roles=None) -> None:
     lock = domain_data.setdefault("panel_lock", asyncio.Lock())
     roles = dict(entity_roles or {})
     async with lock:
+        current_panel = hass.data.get(frontend.DATA_PANELS, {}).get(PANEL_URL_PATH)
+        if current_panel is not None:
+            if current_panel is not domain_data.get("panel"):
+                return
+            if domain_data.get("panel_roles") == roles:
+                return
         if not domain_data.get(PANEL_STATIC_REGISTERED):
             await hass.http.async_register_static_paths(
                 [
@@ -64,15 +70,16 @@ async def async_register_panel(hass: HomeAssistant, entity_roles=None) -> None:
                 ]
             )
             domain_data[PANEL_STATIC_REGISTERED] = True
-        panel_exists = frontend.async_panel_exists(hass, PANEL_URL_PATH)
-        if panel_exists and domain_data.get("panel_roles") == roles:
-            return
         try:
             version = (await async_get_integration(hass, DOMAIN)).version
             integration_version = str(version) if version is not None else None
         except IntegrationNotFound:
             integration_version = None
-        if panel_exists:
+        # Another integration may register the path while version lookup is pending.
+        current_panel = hass.data.get(frontend.DATA_PANELS, {}).get(PANEL_URL_PATH)
+        if current_panel is not None:
+            if current_panel is not domain_data.get("panel"):
+                return
             frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
         await panel_custom.async_register_panel(
             hass=hass,
@@ -90,9 +97,18 @@ async def async_register_panel(hass: HomeAssistant, entity_roles=None) -> None:
                 "integration_version": integration_version,
             },
         )
+        domain_data["panel"] = hass.data[frontend.DATA_PANELS][PANEL_URL_PATH]
         domain_data["panel_roles"] = roles
 
 
-def async_unregister_panel(hass: HomeAssistant) -> None:
-    """Remove the panel when the config entry unloads."""
-    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+async def async_unregister_panel(hass: HomeAssistant) -> None:
+    """Remove only the panel registered by this integration."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    lock = domain_data.setdefault("panel_lock", asyncio.Lock())
+    async with lock:
+        owned_panel = domain_data.pop("panel", None)
+        domain_data.pop("panel_roles", None)
+        if owned_panel is not None and (
+            hass.data.get(frontend.DATA_PANELS, {}).get(PANEL_URL_PATH) is owned_panel
+        ):
+            frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)

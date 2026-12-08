@@ -632,7 +632,7 @@ function navigateNikasShell(path, { captureSource = false } = {}) {
 
 const VLESS_APP = {
   title: "VLESS Gateway",
-  uiVersion: "1.0.0-beta002",
+  uiVersion: "1.0.0-beta003",
   domain: "vless_gateway",
   preferredView: "overview",
   tabs: [
@@ -646,6 +646,14 @@ const VLESS_APP = {
 const SAFE_DEFAULT_ROUTE = "/home/overview";
 const TONES = new Set(["ok", "active", "warn", "bad", "unknown"]);
 const INVALID_STATES = new Set(["", "unknown", "unavailable", "none", "null"]);
+const REFRESH_BUSY_MS = 900;
+const REFRESH_RESULT_MS = 1400;
+const REFRESH_FEEDBACK = {
+  idle: { icon: "mdi:refresh", label: "Обновить" },
+  busy: { icon: "mdi:refresh", label: "Обновление данных" },
+  success: { icon: "mdi:check", label: "Запрос обновления выполнен" },
+  error: { icon: "mdi:alert-circle-outline", label: "Не удалось обновить данные" },
+};
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -753,6 +761,10 @@ class VlessGatewayPanel extends HTMLElement {
     this._registryLoaded = false;
     this._registryLoading = false;
     this._registryError = null;
+    this._refreshState = "idle";
+    this._refreshSequence = 0;
+    this._refreshBusyTimer = null;
+    this._refreshResultTimer = null;
     this._connected = false;
     this._scrollGuardCleanup = null;
   }
@@ -770,9 +782,13 @@ class VlessGatewayPanel extends HTMLElement {
   }
 
   set panel(value) {
+    const firstConfig = !this._panel;
     this._panel = value;
     const preferred = value?.config?.preferred_view || VLESS_APP.preferredView;
-    this._activeView = this._validViews().has(preferred) ? preferred : VLESS_APP.preferredView;
+    const views = this._validViews();
+    if (firstConfig || !views.has(this._activeView)) {
+      this._activeView = views.has(preferred) ? preferred : views.values().next().value;
+    }
     this._registryLoaded = false;
     this._queueRender();
     if (this._hass && !this._registryLoading) this._loadRegistry();
@@ -790,6 +806,12 @@ class VlessGatewayPanel extends HTMLElement {
 
   disconnectedCallback() {
     this._connected = false;
+    this._refreshSequence += 1;
+    window.clearTimeout(this._refreshBusyTimer);
+    window.clearTimeout(this._refreshResultTimer);
+    this._refreshBusyTimer = null;
+    this._refreshResultTimer = null;
+    this._refreshState = "idle";
     this._scrollGuardCleanup?.();
     this._scrollGuardCleanup = null;
   }
@@ -929,7 +951,7 @@ class VlessGatewayPanel extends HTMLElement {
         <strong>${escapeHtml(config.title)}</strong>
         <small>${escapeHtml(config.versionLine)}</small>
       </button>
-      <button type="button" class="nikas-shell__side-action nikas-shell__side-action--right" id="refresh" aria-label="Обновить отображение">
+      <button type="button" class="nikas-shell__side-action nikas-shell__side-action--right" id="refresh" data-refresh-state="idle" aria-label="Обновить" aria-busy="false">
         <ha-icon icon="mdi:refresh"></ha-icon>
       </button>
     </header>`;
@@ -1265,8 +1287,8 @@ class VlessGatewayPanel extends HTMLElement {
     });
   }
 
-  async _loadRegistry(force = false) {
-    if (!this._hass || this._registryLoading || (this._registryLoaded && !force)) return;
+  async _loadRegistry() {
+    if (!this._hass || this._registryLoading || this._registryLoaded) return;
     this._registryLoading = true;
     this._registryError = null;
     this._queueRender();
@@ -1293,6 +1315,57 @@ class VlessGatewayPanel extends HTMLElement {
     }
   }
 
+  async _refresh() {
+    if (!this._connected || this._refreshState === "busy") return;
+    window.clearTimeout(this._refreshResultTimer);
+    this._refreshResultTimer = null;
+    const sequence = ++this._refreshSequence;
+    const started = performance.now();
+    this._showRefreshState("busy");
+    let success = false;
+    try {
+      const result = await this._hass?.callWS?.({ type: "vless_gateway/refresh" });
+      success = result?.success === true;
+    } catch {
+      // The visible error never includes technical details from the request.
+    }
+    if (sequence !== this._refreshSequence) return;
+
+    const finish = () => {
+      this._refreshBusyTimer = null;
+      this._showRefreshState(success ? "success" : "error");
+      this._refreshResultTimer = window.setTimeout(() => {
+        this._refreshResultTimer = null;
+        this._showRefreshState("idle");
+      }, REFRESH_RESULT_MS);
+    };
+    const remaining = REFRESH_BUSY_MS - (performance.now() - started);
+    if (remaining > 0) this._refreshBusyTimer = window.setTimeout(finish, Math.ceil(remaining));
+    else finish();
+  }
+
+  _showRefreshState(state) {
+    this._refreshState = state;
+    this._syncRefresh();
+  }
+
+  _syncRefresh() {
+    const button = this.shadowRoot.getElementById("refresh");
+    const state = this._refreshState;
+    if (!button || button.dataset.refreshState === state) return;
+    const { icon, label } = REFRESH_FEEDBACK[state];
+    const busy = state === "busy";
+    button.dataset.refreshState = state;
+    button.classList.toggle("busy", busy);
+    button.disabled = busy;
+    button.setAttribute("aria-busy", String(busy));
+    button.setAttribute("aria-label", label);
+    button.querySelector("ha-icon").setAttribute("icon", icon);
+    const status = this.shadowRoot.getElementById("refresh-status");
+    status.classList.toggle("error", state === "error");
+    status.textContent = state === "success" || state === "error" ? label : "";
+  }
+
   _queueRender() {
     if (this._renderQueued) return;
     this._renderQueued = true;
@@ -1313,6 +1386,7 @@ class VlessGatewayPanel extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${nikasShellV2Styles()}${VLESS_PANEL_CSS}</style>
       <div class="nikas-shell">
         ${this._renderHeader()}
+        <div id="refresh-status" class="refresh-status" role="status" aria-live="polite"></div>
         <main class="nikas-shell__viewport canvas-viewport" aria-label="Рабочая область панели VLESS Gateway">
           <div class="nikas-shell__canvas nikas-shell__content work-canvas"></div>
         </main>
@@ -1327,7 +1401,7 @@ class VlessGatewayPanel extends HTMLElement {
       } else if (button.id === "return-source") {
         navigateNikasShell(this._returnRoute);
       } else if (button.id === "refresh") {
-        this._loadRegistry(true);
+        this._refresh();
       } else if (button.dataset.view) {
         this._switchView(button.dataset.view);
       }
@@ -1350,9 +1424,7 @@ class VlessGatewayPanel extends HTMLElement {
     const subtitle = this.shadowRoot.querySelector(".nikas-shell__title small");
     if (title.textContent !== config.title) title.textContent = config.title;
     if (subtitle.textContent !== config.versionLine) subtitle.textContent = config.versionLine;
-    const refresh = this.shadowRoot.getElementById("refresh");
-    refresh.classList.toggle("busy", this._registryLoading);
-    refresh.setAttribute("aria-busy", String(this._registryLoading));
+    this._syncRefresh();
   }
 
   _render() {
@@ -1374,7 +1446,13 @@ const VLESS_PANEL_CSS = `
   --vless-primary:var(--primary-color,#03a9f4);
   --vless-ok:#35a853;--vless-warn:#e19b00;--vless-bad:#d94b4b;--vless-unknown:#7b8794;
 }
+.nikas-shell__side-action#refresh.busy{opacity:1}
 .nikas-shell__side-action#refresh.busy ha-icon{animation:vless-spin .9s linear infinite}
+#refresh[data-refresh-state="success"] ha-icon{color:#43a047}
+#refresh[data-refresh-state="error"] ha-icon{color:#e53935}
+.refresh-status{position:absolute;z-index:25;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);pointer-events:none}
+.refresh-status:not(.error){width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.refresh-status.error{max-width:calc(100% - 24px);width:max-content;padding:8px 12px;border:1px solid var(--vless-bad);border-radius:12px;background:var(--vless-surface);color:var(--primary-text-color,#111827);font-size:14px}
 .view-page[hidden]{display:none!important}.view-page{display:block;min-height:100%}
 .card{border:1px solid var(--vless-border);border-radius:22px;background:var(--vless-surface);padding:18px;margin-bottom:14px;box-shadow:0 2px 10px color-mix(in srgb,#000 5%,transparent)}
 .card h1,.card h2,.card p{margin:0}.card h1{font-size:25px;line-height:1.15}.card h2{font-size:18px;line-height:1.25}.card p{margin-top:7px;color:var(--vless-muted);font-size:14px;line-height:1.42}
@@ -1395,7 +1473,7 @@ const VLESS_PANEL_CSS = `
 @container nikas-panel (max-width:390px){.hero-card{padding:17px}.status-badge{padding-inline:7px}.state-row{grid-template-columns:26px minmax(0,1fr) minmax(82px,auto) 18px}}
 @container nikas-panel (min-width:760px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.route-flow{flex-direction:row;align-items:stretch}.flow-node{flex:1 1 0}.flow-arrow{transform:none}.diagnostic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container nikas-panel (min-width:1100px){.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.scale-status{transition:none}.nikas-shell__side-action#refresh.busy ha-icon{animation:none}}
+@media(prefers-reduced-motion:reduce){.scale-status{transition:none}.nikas-shell__side-action#refresh.busy{outline:2px solid currentColor;outline-offset:-4px}.nikas-shell__side-action#refresh.busy ha-icon{animation:none}}
 `;
 
 if (!customElements.get("vless-gateway-panel")) {
