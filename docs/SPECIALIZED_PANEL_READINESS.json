@@ -6,7 +6,7 @@
   "repository_state": "read_only_gateway_api_v1",
   "integration": {
     "domain": "vless_gateway",
-    "version": "1.0.0-beta002",
+    "version": "1.0.0-beta003",
     "present": true,
     "config_flow_present": true,
     "hacs_package_present": true,

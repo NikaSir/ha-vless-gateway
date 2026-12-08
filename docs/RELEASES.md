@@ -9,7 +9,7 @@
 
 ## Version lineage
 
-Integration and UI versions use `X.Y.Z` for stable versions and `X.Y.Z-betaNNN` for betas. The current candidate is `1.0.0-beta002` for both identities.
+Integration and UI versions use `X.Y.Z` for stable versions and `X.Y.Z-betaNNN` for betas. The current candidate is `1.0.0-beta003` for both identities.
 
 The installed integration manifest provides the second value in the displayed `UI vX.Y.Z / A.B.C` line. The first value follows the panel metadata, bundled UI and cache key. Both values retain their full beta suffixes.
 
