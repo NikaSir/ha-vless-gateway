@@ -1,6 +1,0 @@
-import pytest
-
-
-@pytest.fixture(autouse=True)
-def custom_integrations_enabled(enable_custom_integrations):
-    yield

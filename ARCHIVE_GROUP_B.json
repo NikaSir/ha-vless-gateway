@@ -1,0 +1,100 @@
+{
+  "schema": "nikas-branch-archive-v1",
+  "repository": "NikaSir/ha-vless-gateway",
+  "created_date": "2026-12-20",
+  "group": "B",
+  "archive_branch": "archive/group-b-2026-12-20",
+  "warning": "Архив исходных Git-коммитов. Не сливать с main. Не удалять без независимого git bundle.",
+  "branches": [
+    {
+      "name": "brand/approved-icon",
+      "sha": "a69761b640c8b6bb96ed497a6edecea79442194f",
+      "merged_pr": 14,
+      "squash_merge_sha": "1748dbfa3c3e32eaf2cbfc3c4ee094ab2d1cf43b"
+    },
+    {
+      "name": "chore/mit-license",
+      "sha": "2d34561a120c06218d46f23dadd6afdd02fb1f74",
+      "merged_pr": 4,
+      "squash_merge_sha": "59e16ebb85ee0d5eca72f8d919b2b68741298dc6"
+    },
+    {
+      "name": "chore/nikas-brand-refresh-20260902-v2",
+      "sha": "67bff41d63315c045adc95a39166b6533886715b",
+      "merged_pr": 20,
+      "squash_merge_sha": "fcc756612e55d54c62eb1c35aaa782c9fbb16760"
+    },
+    {
+      "name": "codex/fleet-maintenance-20260914",
+      "sha": "cc3c9faa084690d173d10ee5f0bffe838da4e22c",
+      "merged_pr": 25,
+      "squash_merge_sha": "532d45fecd5cd7622be875437da02ff6060252f8"
+    },
+    {
+      "name": "codex/hierarchical-title-navigation",
+      "sha": "67cad7e3ba6d3228642e51d4d43f8f37d1138576",
+      "merged_pr": 24,
+      "squash_merge_sha": "5aa7c3b1090cf322c3321ee7446388a25915b229"
+    },
+    {
+      "name": "codex/pin-standard-documents-20260913",
+      "sha": "85e1a3df5cabe0c5e257b9131b330516a9fcab6b",
+      "merged_pr": 23,
+      "squash_merge_sha": "4b78e29157da9f89cc6f3a816fb9f69a9aee757e"
+    },
+    {
+      "name": "codex/vless-ui-0.1.1-v22",
+      "sha": "8c6edd4b743a9a8e3cf20bd01aed9be078121820",
+      "merged_pr": 21,
+      "squash_merge_sha": "7a96036ddf02a7ca95086785d3dfa504f01ef366"
+    },
+    {
+      "name": "docs/nikas-ui-standard-v1.6",
+      "sha": "9ae2b72b7f088b6780daceaeb3e615266a1deb88",
+      "merged_pr": 15,
+      "squash_merge_sha": "d045d96af418a102b30de4be4b2a44decb568ffc"
+    },
+    {
+      "name": "docs/panel-ui-standard-v1-5-readiness",
+      "sha": "c18b3a30092c4a4a314c44c6646b121a26c01196",
+      "merged_pr": 13,
+      "squash_merge_sha": "f6d6c4e09c2f122b9100782346f524094999a4a7"
+    },
+    {
+      "name": "docs/specialized-panel-shell-v1",
+      "sha": "1fa420cb2c9026eed0a973ab4e51d9c2c55ce2aa",
+      "merged_pr": 6,
+      "squash_merge_sha": "c9e6a53ef04ce9981cb339194650f574d6756fbe"
+    },
+    {
+      "name": "docs/specialized-panel-shell-v1-1",
+      "sha": "059e348f5072be2d8921240a940b6db2b1362c04",
+      "merged_pr": 7,
+      "squash_merge_sha": "5a24e330be8e881cd52fd6830bbcff822b9898bb"
+    },
+    {
+      "name": "docs/specialized-panel-standard-v1-5",
+      "sha": "bb3e448776f6e8eb637fcc144eb9ff70492cf43a",
+      "merged_pr": 12,
+      "squash_merge_sha": "c0e8a07313fc9711965559fd393720b456731011"
+    },
+    {
+      "name": "docs/specialized-panel-standard-v12",
+      "sha": "42eab44447a6bfe219fb7533f542f7190cf24077",
+      "merged_pr": 8,
+      "squash_merge_sha": "795484c99d8779665822ac3edc255882b592b469"
+    },
+    {
+      "name": "feat/unified-integration-icon-20260902",
+      "sha": "858e0c4a8f415e2afb4aed00139704e6afcd833c",
+      "merged_pr": 18,
+      "squash_merge_sha": "08753d6f0362bf16afb2c35cf22dd5c8d6a15251"
+    },
+    {
+      "name": "feature/vless-gateway-panel-scaffold",
+      "sha": "3f4b697912482e2a83eb04770fbbe45f102a0969",
+      "merged_pr": 16,
+      "squash_merge_sha": "36951a79856bd27846b5591dd5aabb1d3b27a0dc"
+    }
+  ]
+}
