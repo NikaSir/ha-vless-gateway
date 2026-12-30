@@ -70,7 +70,7 @@ python scripts/check_nikas_ui_standard.py
 
 ## Repository policy
 
-Runtime tests use Python 3.14, Home Assistant 2026.10.0 and requirements.test.txt. The gateway contract source is recorded in tests/fixtures/api_v1/SOURCE.json. Actual device, soak and phone acceptance remain required.
+Runtime tests use Python 3.14, Home Assistant 2026.10.0 and requirements.test.txt. See [CI test environment](docs/CI_TEST_ENVIRONMENT.md) for the validated fixture pair and the dependency evidence checks. The gateway contract source is recorded in tests/fixtures/api_v1/SOURCE.json. Actual device, soak and phone acceptance remain required.
 
 - Default branch: `main`.
 - GitHub Releases and automatic release tags are not used.

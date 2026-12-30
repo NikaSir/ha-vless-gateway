@@ -22,8 +22,49 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Verify declared test dependency policy
+        run: |
+          python scripts/check_ci_dependency_policy.py
+          python -m unittest discover -s tests -p test_ci_dependency_policy.py -v
+
       - name: Install Home Assistant test runtime
         run: python -m pip install -r requirements.test.txt
+
+      - name: Capture resolved test environment
+        shell: bash
+        env:
+          CI_SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          evidence="$RUNNER_TEMP/vless-test-env"
+          mkdir -p "$evidence"
+          python -VV > "$evidence/python.txt" 2>&1
+          python -m pip --version > "$evidence/pip.txt"
+          python -m pip freeze --all > "$evidence/freeze.txt"
+          python -m pip inspect > "$evidence/inspect.json"
+          python - <<'PY' > "$evidence/runner.json"
+          import json, os, platform
+          print(json.dumps({"platform": platform.platform(),
+                            "runner_os": os.environ.get("RUNNER_OS"),
+                            "runner_arch": os.environ.get("RUNNER_ARCH"),
+                            "image_os": os.environ.get("ImageOS"),
+                            "image_version": os.environ.get("ImageVersion"),
+                            "workflow_sha": os.environ.get("GITHUB_SHA"),
+                            "source_head_sha": os.environ.get("CI_SOURCE_HEAD_SHA")}, indent=2))
+          PY
+
+      - name: Verify installed dependencies and HA fixture API
+        run: |
+          python -m pip check
+          python scripts/check_ci_dependency_policy.py --runtime
+
+      - name: Retain test dependency evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vless-ci-python-3.14-environment
+          path: ${{ runner.temp }}/vless-test-env/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Set up Node.js
         uses: actions/setup-node@v7

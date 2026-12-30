@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "source_revision": "9c3079c8b6ca1a15b8cb8faf66fbfe1537576163",
+    "run_id": 50868658698,
+    "job_id": 157009416842,
+    "python_observed": "3.14.10"
+  },
+  "python": "3.14",
+  "runner": "ubuntu-24.04",
+  "minimum_ha": "not_declared",
+  "packages": {
+    "homeassistant": "2026.10.0",
+    "pytest-homeassistant-custom-component": "0.13.371",
+    "home-assistant-frontend": "20260930.2",
+    "habluetooth": "9.0.0"
+  },
+  "constraints": {
+    "habluetooth": {
+      "marker": "python_version >= \"3.14\"",
+      "incompatible_major_at_least": 10,
+      "reason": "Legacy HA fixture patches habluetooth.util.recover_adapter; API removed in 10.x (Hikvision PR #29, CI 52327337586).",
+      "review_owner": "Repository maintainer",
+      "review_date": "2026-12-30",
+      "removal_condition": "A reviewed HA/fixture migration passes actual API/fixture smoke and the full applicable CI."
+    }
+  }
+}
