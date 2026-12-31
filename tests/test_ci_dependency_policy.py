@@ -4,6 +4,7 @@ from importlib import metadata
 import unittest
 
 from scripts import check_ci_dependency_policy as policy
+from scripts import check_ci_lock as lock
 
 
 class CIDependencyPolicyTests(unittest.TestCase):
@@ -74,6 +75,15 @@ class CIDependencyPolicyTests(unittest.TestCase):
         self.assertIn("--junitxml=", self.workflow)
         self.assertIn('git", "rev-parse", "HEAD"', self.workflow)
         self.assertNotIn("continue-on-error:", self.workflow)
+
+    def test_full_hash_lock_matches_declared_packages_and_install_order(self):
+        full = lock.load_locks("3.14")
+        for name, version in self.data["packages"].items():
+            self.assertEqual(full[lock.normalize(name)][0], version)
+        self.assertIn("--require-hashes --no-build-isolation", self.workflow)
+        self.assertIn("-r requirements/ci/python-3.14.txt", self.workflow)
+        self.assertIn("python scripts/check_ci_lock.py --python 3.14 --installed", self.workflow)
+        self.assertNotIn("pip install -r requirements.test.txt", self.workflow)
 
     def test_installed_metadata_matches(self):
         policy.validate_installed(self.data, "3.14", self.versions())

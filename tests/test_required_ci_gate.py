@@ -98,7 +98,7 @@ class RequiredCIGateTests(unittest.TestCase):
 
     def test_unsuccessful_dependencies_fail_closed(self) -> None:
         for name in REQUIRED:
-            for status in ("failure", "cancelled", "skipped"):
+            for status in ("failure", "cancelled", "skipped", "neutral", "", None):
                 with self.subTest(job=name, status=status):
                     results = self.success()
                     results[name]["result"] = status
