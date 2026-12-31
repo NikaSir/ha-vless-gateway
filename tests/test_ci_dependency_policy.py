@@ -56,6 +56,25 @@ class CIDependencyPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(dependabot=self.dependabot + "\n  - package-ecosystem: pip\n")
 
+    def test_isolation_resolver_and_evidence_order(self):
+        names = (
+            "Create isolated test environment",
+            "Install Home Assistant test runtime",
+            "Capture resolved test environment",
+            "Verify installed dependencies and HA fixture API",
+            "Verify coordinator, config flow and real entity setup",
+            "Retain test dependency evidence",
+        )
+        offsets = [self.workflow.index(f"      - name: {name}\n") for name in names]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertIn('python -m venv "$RUNNER_TEMP/nikas-ci-venv"', self.workflow)
+        smoke = self.workflow[offsets[3]:].split("      - name:", 2)[1]
+        self.assertIn("python -m pip check", smoke)
+        self.assertNotIn("if:", smoke)
+        self.assertIn("--junitxml=", self.workflow)
+        self.assertIn('git", "rev-parse", "HEAD"', self.workflow)
+        self.assertNotIn("continue-on-error:", self.workflow)
+
     def test_installed_metadata_matches(self):
         policy.validate_installed(self.data, "3.14", self.versions())
 

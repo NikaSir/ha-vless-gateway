@@ -21,9 +21,9 @@ pip/uv ecosystem, first review exact scope, fixture compatibility boundaries
 and security alerts; never disable alerts or security updates to mask an issue.
 Review the temporary compatibility constraint on each migration or relevant alert.
 
-The new workflow checks source policy before installation, runs pip check after
+The workflow creates an isolated venv, checks source policy before installation, runs pip check after
 the final install, tests effective versions and real fixture imports, and uploads
-a runner/package evidence report. The artifact records pip freeze and pip inspect,
+a runner/package evidence report with the checked-out SHA and final pytest JUnit report (including skip details). The artifact records pip freeze and pip inspect,
 not configuration or device data. It is an observed graph, not a fully locked or
 hash-verified environment; a reproducibility/constraints migration is separate.
 Existing full unittest and real-HA pytest scenarios, browser tests, Hassfest,

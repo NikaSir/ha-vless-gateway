@@ -27,6 +27,13 @@ jobs:
           python scripts/check_ci_dependency_policy.py
           python -m unittest discover -s tests -p test_ci_dependency_policy.py -v
 
+      - name: Create isolated test environment
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/nikas-ci-venv"
+          echo "$RUNNER_TEMP/nikas-ci-venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/nikas-ci-venv" >> "$GITHUB_ENV"
+
       - name: Install Home Assistant test runtime
         run: python -m pip install -r requirements.test.txt
 
@@ -42,12 +49,14 @@ jobs:
           python -m pip freeze --all > "$evidence/freeze.txt"
           python -m pip inspect > "$evidence/inspect.json"
           python - <<'PY' > "$evidence/runner.json"
-          import json, os, platform
+          import json, os, platform, subprocess, sys
           print(json.dumps({"platform": platform.platform(),
                             "runner_os": os.environ.get("RUNNER_OS"),
                             "runner_arch": os.environ.get("RUNNER_ARCH"),
                             "image_os": os.environ.get("ImageOS"),
                             "image_version": os.environ.get("ImageVersion"),
+                            "checkout_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                            "isolated_venv": sys.prefix != sys.base_prefix,
                             "workflow_sha": os.environ.get("GITHUB_SHA"),
                             "source_head_sha": os.environ.get("CI_SOURCE_HEAD_SHA")}, indent=2))
           PY
@@ -56,15 +65,6 @@ jobs:
         run: |
           python -m pip check
           python scripts/check_ci_dependency_policy.py --runtime
-
-      - name: Retain test dependency evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: vless-ci-python-3.14-environment
-          path: ${{ runner.temp }}/vless-test-env/
-          if-no-files-found: error
-          retention-days: 30
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -108,7 +108,8 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/vless-browser/node_modules" node tests/header-version.browser.cjs
 
       - name: Verify coordinator, config flow and real entity setup
-        run: python -m pytest -q tests/test_coordinator.py tests/test_config_flow.py tests/test_setup.py
+        run: |
+          python -m pytest -q -ra --junitxml="$RUNNER_TEMP/vless-test-env/pytest.xml" tests/test_coordinator.py tests/test_config_flow.py tests/test_setup.py
 
       - name: Enforce NikaS UI standard v2.2
         run: python scripts/check_nikas_ui_standard.py
@@ -151,6 +152,15 @@ jobs:
         run: |
           python scripts/check_standard_documents.py
           python tests/test_standard_document_sync.py
+
+      - name: Retain test dependency evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vless-ci-python-3.14-environment
+          path: ${{ runner.temp }}/vless-test-env/
+          if-no-files-found: error
+          retention-days: 30
 
   hacs-validation:
     name: HACS validation
