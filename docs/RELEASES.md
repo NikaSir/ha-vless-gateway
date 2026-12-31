@@ -3,9 +3,9 @@
 ## Source of truth
 
 - `main` is the canonical source branch.
-- This repository does not publish GitHub Releases or attach generated archives through the Releases API.
+- HACS releases may be published by the dedicated workflow only for an explicitly approved release request tied to the accepted version and commit.
 - Reviewed pull requests and committed source are the delivery record.
-- Automatic release tags are not used; an integration version does not by itself require a Git tag.
+- A release request may create the matching tag; an integration version alone does not authorize publication.
 
 ## Version lineage
 
@@ -21,4 +21,4 @@ Before an accepted update is merged into `main`:
 2. Functional tests for the affected integration behavior are complete.
 3. `CHANGELOG.md` is updated and the owner has confirmed a beta merge.
 4. No gateway credentials, private keys, tokens or private diagnostics are present in tracked files or generated assets.
-5. The accepted implementation remains traceable to the reviewed pull request and merged commit; no GitHub Release or automatic release tag is created.
+5. The accepted implementation remains traceable to the reviewed pull request and merged commit; merging alone does not authorize a GitHub Release or release tag.
